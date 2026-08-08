@@ -10,27 +10,108 @@ The pipeline is parameterized to work with multiple source schemas and tables wi
 
 ## 🏗️ Pipeline Architecture
 
-![ADF Pipeline](screenshots/Pipeline Overview.png)
-
-### Workflow
-
 ```text
-Get Last CDC
-     ↓
-Check for New Records
-     ↓
-New Data Available?
-   ↙          ↘
- No           Yes
- ↓             ↓
- End       Copy Data
-              ↓
-         Get Maximum CDC
-              ↓
-       Update Last CDC
+                         ┌──────────────────────┐
+                         │    ADF Trigger       │
+                         │  Scheduled Execution │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │ Dynamic Parameters   │
+                         │ Schema / Table /     │
+                         │ Load Configuration   │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │   Lookup Activity    │
+                         │    Get Last CDC      │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │   Script Activity    │
+                         │  Check New Records   │
+                         │      COUNT()         │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │    If Condition      │
+                         │   New Data Exists?   │
+                         └───────┬───────┬──────┘
+                                 │       │
+                         YES     │       │     NO
+                                 │       │
+                                 ▼       ▼
+                      ┌──────────────┐  ┌─────────┐
+                      │ Copy Activity│  │   End   │
+                      │ Load New Data│  └─────────┘
+                      └───────┬──────┘
+                              │
+                              ▼
+                    ┌──────────────────────┐
+                    │   Script Activity    │
+                    │   Get Maximum CDC    │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌──────────────────────┐
+                    │ Update Watermark /   │
+                    │    Last CDC JSON     │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                         Next Execution
 ````
 
-A separate monitoring process uses **Azure Logic Apps** to send email notifications when a pipeline fails.
+### 🚨 Failure Monitoring
+
+```text
+                    ┌─────────────────────┐
+                    │    ADF Pipeline     │
+                    └──────────┬──────────┘
+                               │
+                         Pipeline Fails
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │ Monitoring Pipeline │
+                    │     (Scheduled)     │
+                    └──────────┬──────────┘
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │   Azure Logic App   │
+                    └──────────┬──────────┘
+                               │
+                               ▼
+                         📧 Email Alert
+```
+
+### 🔄 Load Scenarios
+
+```text
+                    ┌─────────────────────┐
+                    │   Data Ingestion    │
+                    └──────────┬──────────┘
+                               │
+                 ┌─────────────┴─────────────┐
+                 │                           │
+                 ▼                           ▼
+       ┌──────────────────┐        ┌──────────────────┐
+       │ Incremental Load │        │  Backdated Load  │
+       └────────┬─────────┘        └────────┬─────────┘
+                │                           │
+                ▼                           ▼
+          Last CDC /                 User-Specified
+           Watermark                    Date/Time
+                │                           │
+                └─────────────┬─────────────┘
+                              ▼
+                       Copy Required Data
+```
 
 ---
 
@@ -81,7 +162,7 @@ Schema: Sales
 Table: Transactions
 ```
 
-The same pipeline can process both datasets without creating separate pipelines.
+The same pipeline can process multiple datasets without creating separate pipelines for each table.
 
 ---
 
@@ -138,11 +219,11 @@ The ingestion pipeline is configured with **ADF triggers** for automated executi
 | **ADF Trigger**        | Pipeline scheduling                         |
 | **Azure Logic Apps**   | Failure notifications                       |
 
-
 ---
 
 ## 🎯 Key Takeaway
 
 This project demonstrates how **Azure Data Factory can be used to build a reusable, parameterized, and production-oriented data ingestion framework** rather than creating individual pipelines for every source table.
 
+The solution combines **incremental loading, backdated ingestion, validation, parameterization, watermark management, automated scheduling, and failure monitoring** into a single reusable framework.
 
