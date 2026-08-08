@@ -10,7 +10,7 @@ The pipeline is parameterized to work with multiple source schemas and tables wi
 
 ## 🏗️ Pipeline Architecture
 
-![ADF Pipeline](screenshots/pipeline-overview.png)
+![ADF Pipeline](screenshots/Pipeline Overview.png)
 
 ### Workflow
 
