@@ -1,8 +1,3 @@
-Yes, I agree. For a **GitHub repository README**, the goal should be to let someone understand the project in **2–3 minutes**, while still having enough technical detail to show that the pipeline is genuinely production-oriented.
-
-I would use this concise version:
-
-````markdown
 # Dynamic Incremental Data Ingestion Pipeline – Azure Data Factory
 
 ## 📌 Overview
@@ -46,7 +41,7 @@ The pipeline uses a **CDC/watermark timestamp** to identify new or updated recor
 1. **Lookup Activity** retrieves the last processed CDC timestamp.
 2. **Script Activity** checks whether new records exist using a `COUNT()` query.
 3. **If Condition** determines whether the pipeline should continue.
-4. **Copy Activity** loads only the new/updated records.
+4. **Copy Activity** loads only the new or updated records.
 5. **Script Activity** captures the maximum CDC timestamp from the newly loaded data.
 6. The new CDC timestamp is stored in the **watermark JSON file** for the next execution.
 
@@ -151,6 +146,7 @@ The ingestion pipeline is configured with **ADF triggers** for automated executi
 ADF-Dynamic-Incremental-Data-Ingestion/
 │
 ├── README.md
+│
 ├── architecture/
 │   └── pipeline-architecture.png
 │
@@ -172,17 +168,4 @@ ADF-Dynamic-Incremental-Data-Ingestion/
 
 This project demonstrates how **Azure Data Factory can be used to build a reusable, parameterized, and production-oriented data ingestion framework** rather than creating individual pipelines for every source table.
 
-```
 
-### My recommendation
-
-I would **keep the README at this level**. It gives a reviewer the complete picture without overwhelming them.
-
-The most important sections are:
-
-**Overview → Architecture → Incremental Process → Backdated Load → Dynamic Design → Failure Monitoring → Technologies**
-
-Anyone interested in the implementation can then look at your **ADF JSON, screenshots, or supporting documentation** for deeper details.
-
-Also, I would use your uploaded pipeline screenshot as the main architecture image rather than creating a complicated diagram. It shows the actual implementation, which is more valuable in a GitHub portfolio.
-```
