@@ -138,29 +138,6 @@ The ingestion pipeline is configured with **ADF triggers** for automated executi
 | **ADF Trigger**        | Pipeline scheduling                         |
 | **Azure Logic Apps**   | Failure notifications                       |
 
----
-
-## 📁 Repository Structure
-
-```text
-ADF-Dynamic-Incremental-Data-Ingestion/
-│
-├── README.md
-│
-├── architecture/
-│   └── pipeline-architecture.png
-│
-├── pipelines/
-│   ├── incremental-ingestion-pipeline.json
-│   └── monitoring-pipeline.json
-│
-├── documentation/
-│   └── pipeline-design.md
-│
-└── screenshots/
-    ├── pipeline-overview.png
-    └── failure-notification.png
-```
 
 ---
 
