@@ -1,0 +1,1 @@
+# ADF-Dynamic-Incremental-Data-Ingestion-Pipeline
